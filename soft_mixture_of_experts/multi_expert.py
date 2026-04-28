@@ -55,46 +55,10 @@ class MultiExpertLayer(nn.Module):
         # Setting a=sqrt(5) in kaiming_uniform is the same as initializing with
         # uniform(-1/sqrt(in_features), 1/sqrt(in_features)). For details, see
         # https://github.com/pytorch/pytorch/issues/57109
-        nn.init.kaiming_uniform_(self.weight, a=math.sqrt(5))
-        if self.bias is not None:
-            fan_in, _ = nn.init._calculate_fan_in_and_fan_out(self.weight)
-            bound = 1 / math.sqrt(fan_in) if fan_in > 0 else 0
-            nn.init.uniform_(self.bias, -bound, bound)
+        pass
 
     def forward(self, x: Tensor) -> Tensor:
-        if x.size(-1) != self.in_features:
-            raise ValueError(
-                f"Expected input with embed_dim={self.in_features} (dim=-1), but "
-                f"found {x.size(-1)}"
-            )
-        elif x.size(1) != self.num_experts:
-            raise ValueError(
-                f"Expected input with num_experts={self.num_experts} (dim=1), but "
-                f"found {x.size(1)}"
-            )
-
-        # NOTE: 'd1' and 'd2' are both equal to 'embed_dim'. But for 'einsum' to
-        # work correctly, we have to give them different names.
-        x = einsum(x, self.weight, "b n ... d1, n d1 d2 -> b n ... d2")
-
-        if self.bias is not None:
-            # NOTE: When used with 'SoftMoE' the inputs to 'MultiExpertLayer' will
-            # always be 4-dimensional.  But it's easy enough to generalize for 3D
-            # inputs as well, so I decided to include that here.
-            if x.ndim == 3:
-                bias = rearrange(self.bias, "n d -> () n d")
-            elif x.ndim == 4:
-                bias = rearrange(self.bias, "n d -> () n () d")
-            else:
-                raise ValueError(
-                    f"Expected input to have 3 or 4 dimensions, but got {x.ndim}"
-                )
-            x = x + bias
-
-        return x
+        pass
 
     def extra_repr(self) -> str:
-        return (
-            f"in_features={self.in_features}, out_features={self.out_features}, "
-            f"num_experts={self.num_experts}, bias={self.bias is not None}"
-        )
+        pass

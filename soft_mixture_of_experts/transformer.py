@@ -76,16 +76,7 @@ class SoftMoEEncoderLayer(nn.Module):
         key_padding_mask: Optional[Tensor],
         is_causal: bool = False,
     ) -> Tensor:
-        x, _ = self.self_attn(
-            x,
-            x,
-            x,
-            attn_mask=attn_mask,
-            key_padding_mask=key_padding_mask,
-            need_weights=False,
-            is_causal=is_causal,
-        )
-        return self.dropout(x)
+        pass
 
     # feedforward / soft-moe block
     def _ff_block(self, x: Tensor) -> Tensor:
@@ -93,8 +84,7 @@ class SoftMoEEncoderLayer(nn.Module):
         Mostly copy-pasta from 'nn.TransformerEncoderLayer'.  The only difference
         is swapping 'self.linear2' for 'self.moe'.
         """
-        x = self.moe(self.dropout(self.activation(self.linear(x))))
-        return self.dropout(x)
+        pass
 
     def forward(
         self,
@@ -103,19 +93,7 @@ class SoftMoEEncoderLayer(nn.Module):
         src_key_padding_mask: Optional[Tensor] = None,
         is_causal: bool = False,
     ) -> Tensor:
-        x = src
-        if self.norm_first:
-            x = x + self._sa_block(
-                self.norm1(x), src_mask, src_key_padding_mask, is_causal
-            )
-            x = x + self._ff_block(self.norm2(x))
-        else:
-            x = self.norm1(
-                x + self._sa_block(x, src_mask, src_key_padding_mask, is_causal)
-            )
-            x = self.norm2(x + self._ff_block(x))
-
-        return x
+        pass
 
 
 class SoftMoEEncoder(nn.Module):
@@ -139,15 +117,7 @@ class SoftMoEEncoder(nn.Module):
         src_key_padding_mask: Optional[Tensor] = None,
         is_causal: bool = False,
     ) -> Tensor:
-        x = src
-        for layer in self.layers:
-            x = layer(
-                x,
-                src_mask=src_mask,
-                src_key_padding_mask=src_key_padding_mask,
-                is_causal=is_causal,
-            )
-        return x
+        pass
 
 
 class SoftMoEDecoderLayer(nn.Module):
@@ -231,16 +201,7 @@ class SoftMoEDecoderLayer(nn.Module):
         key_padding_mask: Optional[Tensor],
         is_causal: bool = False,
     ) -> Tensor:
-        x, _ = self.self_attn(
-            x,
-            x,
-            x,
-            attn_mask=attn_mask,
-            key_padding_mask=key_padding_mask,
-            is_causal=is_causal,
-            need_weights=False,
-        )
-        return self.dropout(x)
+        pass
 
     # multihead attention block
     def _mha_block(
@@ -251,21 +212,11 @@ class SoftMoEDecoderLayer(nn.Module):
         key_padding_mask: Optional[Tensor],
         is_causal: bool = False,
     ) -> Tensor:
-        x, _ = self.multihead_attn(
-            x,
-            mem,
-            mem,
-            attn_mask=attn_mask,
-            key_padding_mask=key_padding_mask,
-            is_causal=is_causal,
-            need_weights=False,
-        )
-        return self.dropout(x)
+        pass
 
     # feed forward block
     def _ff_block(self, x: Tensor) -> Tensor:
-        x = self.moe(self.dropout(self.activation(self.linear(x))))
-        return self.dropout(x)
+        pass
 
     def forward(
         self,
@@ -278,32 +229,7 @@ class SoftMoEDecoderLayer(nn.Module):
         tgt_is_causal: bool = False,
         memory_is_causal: bool = False,
     ) -> Tensor:
-        x = tgt
-        if self.norm_first:
-            x = x + self._sa_block(
-                self.norm1(x), tgt_mask, tgt_key_padding_mask, tgt_is_causal
-            )
-            x = x + self._mha_block(
-                self.norm2(x),
-                memory,
-                memory_mask,
-                memory_key_padding_mask,
-                memory_is_causal,
-            )
-            x = x + self._ff_block(self.norm3(x))
-        else:
-            x = self.norm1(
-                x + self._sa_block(x, tgt_mask, tgt_key_padding_mask, tgt_is_causal)
-            )
-            x = self.norm2(
-                x
-                + self._mha_block(
-                    x, memory, memory_mask, memory_key_padding_mask, memory_is_causal
-                )
-            )
-            x = self.norm3(x + self._ff_block(x))
-
-        return x
+        pass
 
 
 class SoftMoEDecoder(nn.Module):
@@ -328,16 +254,4 @@ class SoftMoEDecoder(nn.Module):
         tgt_is_causal: bool = False,
         memory_is_causal: bool = False,
     ) -> Tensor:
-        x = tgt
-        for layer in self.layers:
-            x = layer(
-                x,
-                memory,
-                tgt_mask=tgt_mask,
-                memory_mask=memory_mask,
-                tgt_key_padding_mask=tgt_key_padding_mask,
-                memory_key_padding_mask=memory_key_padding_mask,
-                tgt_is_causal=tgt_is_causal,
-                memory_is_causal=memory_is_causal,
-            )
-        return x
+        pass

@@ -61,31 +61,7 @@ class ViTWrapper(nn.Module):
             self.out = nn.Identity()
 
     def forward(self, x: Tensor, return_features: bool = False) -> Tensor:
-        if not x.size(1) == self.num_channels:
-            raise ValueError(
-                f"Expected num_channels={self.num_channels} but found {x.size(1)}"
-            )
-        elif not x.size(2) == x.size(3) == self.image_size:
-            raise ValueError(
-                f"Expected image_size={self.image_size} but found {x.size(2)}x{x.size(3)}"
-            )
-
-        x = rearrange(
-            x,
-            "b c (h p1) (w p2) -> b (h w) (p1 p2 c)",
-            p1=self.patch_size,
-            p2=self.patch_size,
-        )
-        x = self.patch_to_embedding(x)
-        x = x + self.pos_embedding
-        x = self.dropout(x)
-        x = self.encoder(x)
-
-        if return_features:
-            return x
-
-        x = x.mean(dim=-2)
-        return self.out(x)
+        pass
 
 
 class ViT(ViTWrapper):
@@ -174,18 +150,7 @@ def _build_vit(
     device: Optional[Union[str, torch.device]] = None,
     dtype: Optional[torch.dtype] = None,
 ) -> ViT:
-    return ViT(
-        num_classes=num_classes,
-        image_size=image_size,
-        patch_size=patch_size,
-        d_model=d_model,
-        dim_feedforward=int(d_model * mlp_ratio),
-        nhead=nhead,
-        num_encoder_layers=num_encoder_layers,
-        num_channels=num_channels,
-        device=device,
-        dtype=dtype,
-    )
+    pass
 
 
 vit_small = partial(_build_vit, d_model=384, nhead=6, num_encoder_layers=12)
@@ -208,20 +173,7 @@ def _build_soft_moe_vit(
     device: Optional[Union[str, torch.device]] = None,
     dtype: Optional[torch.dtype] = None,
 ) -> SoftMoEViT:
-    return SoftMoEViT(
-        num_classes=num_classes,
-        image_size=image_size,
-        patch_size=patch_size,
-        d_model=d_model,
-        dim_feedforward=int(d_model * mlp_ratio),
-        nhead=nhead,
-        num_encoder_layers=num_encoder_layers,
-        num_experts=num_experts,
-        slots_per_expert=slots_per_expert,
-        num_channels=num_channels,
-        device=device,
-        dtype=dtype,
-    )
+    pass
 
 
 soft_moe_vit_small = partial(

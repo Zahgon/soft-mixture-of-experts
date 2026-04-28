@@ -68,7 +68,7 @@ class SoftMoE(nn.Module):
     def reset_parameters(self) -> None:
         # NOTE: Copy weight initialization from 'nn.Linear.reset_parameters'
         # TODO: Check for initialization strategy from the paper
-        nn.init.kaiming_uniform_(self.phi, a=math.sqrt(5))
+        pass
 
     def forward(self, x: Tensor) -> Tensor:
         """Forward pass for the Soft-MoE layer, as described in:
@@ -89,37 +89,7 @@ class SoftMoE(nn.Module):
         Returns:
             Tensor: output tensor of shape (b, m, d)
         """
-        if x.size(-1) != self.in_features:
-            raise ValueError(
-                f"Expected x.size(-1)={x.size(-1)} to match embed_dim={self.in_features}, "
-                f"but got {x.size(-1)}."
-            )
-        elif x.ndim != 3:
-            raise ValueError(f"Expected input to have 3 dimensions, but got {x.ndim}.")
-
-        logits = einsum(x, self.phi, "b m d, d n p -> b m n p")
-        dispatch_weights = logits.softmax(dim=1)  # denoted 'D' in the paper
-        # NOTE: The 'torch.softmax' function does not support multiple values for the
-        # 'dim' argument (unlike jax), so we are forced to flatten the last two dimensions.
-        # Then, we rearrange the Tensor into its original shape.
-        combine_weights = rearrange(
-            logits.flatten(start_dim=2).softmax(dim=-1),
-            "b m (n p) -> b m n p",
-            n=self.num_experts,
-        )
-
-        # NOTE: To save memory, I don't rename the intermediate tensors Y, Ys, Xs.
-        # Instead, I just overwrite the 'x' variable.  The names from the paper are
-        # included in a comment for each line below.
-        x = einsum(x, dispatch_weights, "b m d, b m n p -> b n p d")  # Xs
-        x = self.experts(x)  # Ys
-        x = einsum(x, combine_weights, "b n p d, b m n p -> b m d")  # Y
-
-        return x
+        pass
 
     def extra_repr(self) -> str:
-        return (
-            f"in_features={self.in_features}, out_features={self.out_features}, "
-            f"num_experts={self.num_experts}, slots_per_expert={self.slots_per_expert}, "
-            f"bias={self.bias}"
-        )
+        pass
